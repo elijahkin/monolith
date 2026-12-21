@@ -15,8 +15,8 @@ class MinimaxSearch {
 
   State& state_;
   int max_plies_;
-  Score heuristic_value_ = 0;
-  std::function<Score(const Move&)> heuristic_value_adjustment_;
+  // Root-perspective static evaluation.
+  std::function<Score(const State&)> leaf_evaluator_;
   size_t leaf_nodes_count_ = 0;
   Score best_value_ = 0;
 
@@ -27,13 +27,11 @@ class MinimaxSearch {
   Score AlphaBeta(const Move& move, int ply, Score alpha, Score beta) {
     typename State::MoveUndo undo;
     state_.MakeMove(move, undo);
-    heuristic_value_ += heuristic_value_adjustment_(move);
 
     if (ply == max_plies_) {
-      const Score leaf_value = heuristic_value_;
+      const Score leaf_value = leaf_evaluator_(state_);
       leaf_nodes_count_++;
       state_.UnmakeMove(move, undo);
-      heuristic_value_ -= heuristic_value_adjustment_(move);
       return leaf_value;
     }
 
@@ -62,16 +60,15 @@ class MinimaxSearch {
       }
     }
     state_.UnmakeMove(move, undo);
-    heuristic_value_ -= heuristic_value_adjustment_(move);
     return value;
   }
 
  public:
   MinimaxSearch(State& state, int max_plies,
-                std::function<Score(const Move&)> heuristic_value_adjustment)
+                std::function<Score(const State&)> leaf_evaluator)
       : state_(state),
         max_plies_(max_plies),
-        heuristic_value_adjustment_(heuristic_value_adjustment) {}
+        leaf_evaluator_(leaf_evaluator) {}
 
   Move Search() {
     leaf_nodes_count_ = 0;

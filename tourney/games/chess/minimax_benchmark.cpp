@@ -1,10 +1,10 @@
-#include <array>
 #include <chrono>
 #include <cstddef>
 #include <print>
 #include <string>
 
 #include "../../algorithms/minimax.hpp"
+#include "evaluations.hpp"
 #include "movegen.hpp"
 
 namespace {
@@ -19,16 +19,9 @@ std::string square_name(int square) {
 }  // namespace
 
 int main() {
-  auto simple_heuristic = [](const ChessMove& move) -> Score {
-    constexpr std::array<Score, 7> kMaterialValues = {0, 200, 9, 5, 3, 3, 1};
-    const Score material = kMaterialValues[static_cast<size_t>(move.captured)];
-    const Score positional = 0.01 * static_cast<Score>(move.to - move.from);
-    return material + positional;
-  };
-
   for (int depth = 1; depth <= 5; ++depth) {
     auto state = ChessState::initial_position();
-    MinimaxSearch<ChessState> search(state, depth, simple_heuristic);
+    MinimaxSearch<ChessState> search(state, depth, WhiteEvaluation);
 
     auto start = std::chrono::steady_clock::now();
     const ChessMove move = search.Search();

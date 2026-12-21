@@ -1,3 +1,5 @@
+#pragma once
+
 #include <immintrin.h>
 
 #include <array>
@@ -43,6 +45,7 @@ struct ChessMove {
 class ChessState final {
  public:
   using MoveT = ChessMove;
+  using Bitboard = uint64_t;
 
   struct MoveUndo {
     PieceType captured_piece;
@@ -61,13 +64,13 @@ class ChessState final {
   [[nodiscard]] std::optional<ChessMove> Parse(const std::string& input) const;
   [[nodiscard]] size_t FillLegalMoves(ChessMove* buffer, size_t capacity) const;
   [[nodiscard]] bool IsOver() const;
+  [[nodiscard]] Bitboard piece_bitboard(PieceType type, bool white) const;
+  [[nodiscard]] Bitboard color_bitboard(bool white) const;
 
  private:
   enum class Color : uint8_t { kWhite, kBlack };
   enum class File : uint8_t { A, B, C, D, E, F, G, H };
   enum class Rank : uint8_t { R1, R2, R3, R4, R5, R6, R7, R8 };
-
-  using Bitboard = uint64_t;
 
   static constexpr Bitboard square_bb(int sq) { return Bitboard{1} << sq; }
   static constexpr int square(File f, Rank r) {
@@ -1128,6 +1131,15 @@ PieceType ChessState::piece_type_at(int sq) const {
 bool ChessState::IsOver() const {
   ChessMove buf[ChessMove::kMaxMoves];
   return FillLegalMoves(buf, ChessMove::kMaxMoves) == 0;
+}
+
+ChessState::Bitboard ChessState::piece_bitboard(PieceType type,
+                                                bool white) const {
+  return pieces_[static_cast<size_t>(type)] & color_bitboard(white);
+}
+
+ChessState::Bitboard ChessState::color_bitboard(bool white) const {
+  return colors_[white ? 0 : 1];
 }
 
 std::optional<ChessMove> ChessState::Parse(const std::string& input) const {

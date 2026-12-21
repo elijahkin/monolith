@@ -1,4 +1,6 @@
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+GTEST_PATH = "@googletest//:gtest_main"
 
 cc_library(
     name = "minimax",
@@ -19,5 +21,14 @@ cc_library(
     visibility = ["//visibility:public"],
     deps = [
         "//tourney:contracts",
+    ],
+)
+
+cc_test(
+    name = "minimax_test",
+    srcs = ["minimax_test.cpp"],
+    deps = [
+        ":minimax",
+        GTEST_PATH,
     ],
 )

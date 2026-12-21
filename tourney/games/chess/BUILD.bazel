@@ -10,6 +10,15 @@ cc_library(
     visibility = ["//visibility:public"],
 )
 
+cc_library(
+    name = "evaluations",
+    hdrs = [
+        "evaluations.hpp",
+    ],
+    visibility = ["//visibility:public"],
+    deps = [":movegen"],
+)
+
 cc_test(
     name = "movegen_test",
     size = "medium",
@@ -34,6 +43,7 @@ cc_binary(
     name = "minimax_benchmark",
     srcs = ["minimax_benchmark.cpp"],
     deps = [
+        ":evaluations",
         ":movegen",
         "//tourney/algorithms:minimax",
     ],

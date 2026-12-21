@@ -49,8 +49,8 @@ class MinimaxPlayer final : public PlayerBase<typename State::MoveT> {
 
  public:
   MinimaxPlayer(State& state, int max_plies,
-                std::function<Score(const Move&)> heuristic_value_adjustment)
-      : search_(state, max_plies, heuristic_value_adjustment) {}
+                std::function<Score(const State&)> leaf_evaluator)
+      : search_(state, max_plies, leaf_evaluator) {}
 
   Move SelectMove() override {
     std::cout << "Minimax player is thinking...\n";

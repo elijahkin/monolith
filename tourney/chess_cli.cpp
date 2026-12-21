@@ -2,7 +2,6 @@
 
 #include <array>
 #include <cstddef>
-#include <functional>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -10,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "games/chess/evaluations.hpp"
 #include "games/chess/movegen.hpp"
 #include "players.hpp"
 
@@ -217,11 +217,9 @@ class MoveHistory {
 
 }  // namespace
 
-std::function<Score(const ChessMove&)> black_advantage_on_capture =
-    [](const ChessMove& move) {
-      constexpr std::array<Score, 7> kMaterialValues = {0, 200, 9, 5, 3, 3, 1};
-      return kMaterialValues[static_cast<size_t>(move.captured)];
-    };
+Score black_advantage(const ChessState& state) {
+  return -WhiteEvaluation(state);
+}
 
 int main() {
   auto game = ChessState::initial_position();
@@ -230,8 +228,8 @@ int main() {
 
   std::vector<std::unique_ptr<PlayerBase<ChessMove>>> agents;
   agents.push_back(std::make_unique<StdinPlayer<ChessState>>(game));
-  agents.push_back(std::make_unique<MinimaxPlayer<ChessState>>(
-      game, 5, black_advantage_on_capture));
+  agents.push_back(
+      std::make_unique<MinimaxPlayer<ChessState>>(game, 5, black_advantage));
 
   while (true) {
     for (const auto& agent_ptr : agents) {
