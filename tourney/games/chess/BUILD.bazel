@@ -11,9 +11,18 @@ cc_library(
 )
 
 cc_library(
-    name = "evaluations",
+    name = "evaluators",
     hdrs = [
-        "evaluations.hpp",
+        "evaluators.hpp",
+    ],
+    visibility = ["//visibility:public"],
+    deps = [":movegen"],
+)
+
+cc_library(
+    name = "orderings",
+    hdrs = [
+        "orderings.hpp",
     ],
     visibility = ["//visibility:public"],
     deps = [":movegen"],

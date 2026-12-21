@@ -1,7 +1,7 @@
 #include <chrono>
-#include <functional>
 #include <iostream>
 #include <string>
+#include <utility>
 
 #include "algorithms/minimax.hpp"
 #include "contracts.hpp"
@@ -43,14 +43,16 @@ class StdinPlayer final : public PlayerBase<typename State::MoveT> {
   State& state_;
 };
 
-template <GameState State>
+template <GameState State, typename Evaluator,
+          typename MoveOrderer = NoMoveOrdering>
 class MinimaxPlayer final : public PlayerBase<typename State::MoveT> {
   using Move = typename State::MoveT;
 
  public:
-  MinimaxPlayer(State& state, int max_plies,
-                std::function<Score(const State&)> leaf_evaluator)
-      : search_(state, max_plies, leaf_evaluator) {}
+  MinimaxPlayer(State& state, int max_plies, Evaluator leaf_evaluator,
+                MoveOrderer move_orderer = {})
+      : search_(state, max_plies, std::move(leaf_evaluator),
+                std::move(move_orderer)) {}
 
   Move SelectMove() override {
     std::cout << "Minimax player is thinking...\n";
@@ -67,5 +69,5 @@ class MinimaxPlayer final : public PlayerBase<typename State::MoveT> {
   }
 
  private:
-  MinimaxSearch<State> search_;
+  MinimaxSearch<State, Evaluator, MoveOrderer> search_;
 };

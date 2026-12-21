@@ -24,7 +24,8 @@ cc_binary(
     srcs = ["chess_cli.cpp"],
     deps = [
         ":players",
-        "//tourney/games/chess:evaluations",
+        "//tourney/games/chess:evaluators",
         "//tourney/games/chess:movegen",
+        "//tourney/games/chess:orderings",
     ],
 )

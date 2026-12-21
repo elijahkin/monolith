@@ -9,8 +9,9 @@
 #include <utility>
 #include <vector>
 
-#include "games/chess/evaluations.hpp"
+#include "games/chess/evaluators.hpp"
 #include "games/chess/movegen.hpp"
+#include "games/chess/orderings.hpp"
 #include "players.hpp"
 
 namespace {
@@ -217,10 +218,6 @@ class MoveHistory {
 
 }  // namespace
 
-Score black_advantage(const ChessState& state) {
-  return -WhiteEvaluation(state);
-}
-
 int main() {
   auto game = ChessState::initial_position();
   MoveHistory history;
@@ -229,7 +226,9 @@ int main() {
   std::vector<std::unique_ptr<PlayerBase<ChessMove>>> agents;
   agents.push_back(std::make_unique<StdinPlayer<ChessState>>(game));
   agents.push_back(
-      std::make_unique<MinimaxPlayer<ChessState>>(game, 5, black_advantage));
+      std::make_unique<
+          MinimaxPlayer<ChessState, BlackEvaluator, TacticalMoveOrderer>>(
+          game, 5, BlackEvaluator{}, TacticalMoveOrderer{}));
 
   while (true) {
     for (const auto& agent_ptr : agents) {

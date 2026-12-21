@@ -66,6 +66,7 @@ class ChessState final {
   [[nodiscard]] bool IsOver() const;
   [[nodiscard]] Bitboard piece_bitboard(PieceType type, bool white) const;
   [[nodiscard]] Bitboard color_bitboard(bool white) const;
+  [[nodiscard]] PieceType piece_type_at(int square) const;
 
  private:
   enum class Color : uint8_t { kWhite, kBlack };
@@ -497,8 +498,6 @@ class ChessState final {
 
     return static_cast<size_t>(out - result);
   }
-
-  [[nodiscard]] PieceType piece_type_at(int sq) const;
 
   std::array<Bitboard, 7> pieces_{};
   std::array<Bitboard, 2> colors_{};

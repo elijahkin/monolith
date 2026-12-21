@@ -3,8 +3,9 @@
 #include <string>
 
 #include "../../../algorithms/minimax.hpp"
-#include "../evaluations.hpp"
+#include "../evaluators.hpp"
 #include "../movegen.hpp"
+#include "../orderings.hpp"
 
 namespace {
 
@@ -24,10 +25,8 @@ struct RunResult {
 
 RunResult RunOnce(int depth) {
   auto state = ChessState::initial_position();
-  auto evaluate = [](const ChessState& state) {
-    return WhiteEvaluation(state);
-  };
-  MinimaxSearch<ChessState, decltype(evaluate)> search(state, depth, evaluate);
+  MinimaxSearch<ChessState, WhiteEvaluator, TacticalMoveOrderer> search(
+      state, depth, WhiteEvaluator{}, TacticalMoveOrderer{});
 
   const ChessMove move = search.Search();
   return RunResult{

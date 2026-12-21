@@ -1,7 +1,6 @@
 #include "minimax.hpp"
 
 #include <cstddef>
-#include <functional>
 #include <map>
 #include <optional>
 #include <string>
@@ -91,17 +90,21 @@ class ToyState final {
 struct SearchResult {
   Score value;
   int move_id;
+  size_t nodes;
   size_t leaves;
 };
 
 SearchResult RunSearch(ToyState& state, int max_plies, const ToyTree& tree) {
-  const std::function<Score(const ToyState&)> evaluate =
-      [&tree](const ToyState& state) { return tree.ValueFor(state.Path()); };
-  MinimaxSearch<ToyState> search(state, max_plies, evaluate);
+  auto evaluate = [&tree](const ToyState& state) {
+    return tree.ValueFor(state.Path());
+  };
+  MinimaxSearch<ToyState, decltype(evaluate)> search(state, max_plies,
+                                                     evaluate);
   const ToyMove move = search.Search();
   return SearchResult{
       .value = search.BestValue(),
       .move_id = move.id,
+      .nodes = search.NodesVisitedCount(),
       .leaves = search.LeafNodesCount(),
   };
 }
@@ -115,6 +118,7 @@ TEST(MinimaxSearch, OnePlyPicksLargestLeaf) {
 
   EXPECT_DOUBLE_EQ(result.value, 7.0);
   EXPECT_EQ(result.move_id, 1);
+  EXPECT_EQ(result.nodes, 3UL);
   EXPECT_EQ(result.leaves, 2UL);
 }
 
@@ -130,6 +134,7 @@ TEST(MinimaxSearch, TwoPlyOpponentMinimizes) {
 
   EXPECT_DOUBLE_EQ(result.value, 3.0);
   EXPECT_EQ(result.move_id, 0);
+  EXPECT_EQ(result.nodes, 7UL);
 }
 
 TEST(MinimaxSearch, ThreePlyAlternatesMaxMinMax) {

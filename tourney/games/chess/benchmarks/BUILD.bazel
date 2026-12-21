@@ -14,7 +14,8 @@ cc_binary(
     srcs = ["pruning_benchmark.cpp"],
     deps = [
         "//tourney/algorithms:minimax",
-        "//tourney/games/chess:evaluations",
+        "//tourney/games/chess:evaluators",
         "//tourney/games/chess:movegen",
+        "//tourney/games/chess:orderings",
     ],
 )
