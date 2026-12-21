@@ -22,10 +22,19 @@ cc_test(
 )
 
 cc_binary(
-    name = "benchmark",
-    srcs = ["benchmark.cpp"],
+    name = "perft_benchmark",
+    srcs = ["perft_benchmark.cpp"],
     deps = [
         ":movegen",
         "//tourney/algorithms:perft",
+    ],
+)
+
+cc_binary(
+    name = "minimax_benchmark",
+    srcs = ["minimax_benchmark.cpp"],
+    deps = [
+        ":movegen",
+        "//tourney/algorithms:minimax",
     ],
 )
