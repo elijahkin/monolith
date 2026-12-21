@@ -1,15 +1,21 @@
 #include <chrono>
 #include <cstddef>
 #include <print>
+#include <string>
 
-#include "../../algorithms/perft.hpp"
-#include "movegen.hpp"
+#include "../../../algorithms/perft.hpp"
+#include "../movegen.hpp"
 
-int main() {
+int main(int argc, char* argv[]) {
+  size_t max_depth = 6;
+  if (argc > 1) {
+    max_depth = static_cast<size_t>(std::stoi(argv[1]));
+  }
+
   auto state = ChessState::initial_position();
   PerftSearch<ChessState> perft(state);
 
-  for (size_t depth = 1; depth <= 6; ++depth) {
+  for (size_t depth = 1; depth <= max_depth; ++depth) {
     state = ChessState::initial_position();
     auto start = std::chrono::steady_clock::now();
     size_t nodes = perft.search(depth);

@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+cc_binary(
+    name = "perft_benchmark",
+    srcs = ["perft_benchmark.cpp"],
+    deps = [
+        "//tourney/algorithms:perft",
+        "//tourney/games/chess:movegen",
+    ],
+)
+
+cc_binary(
+    name = "pruning_benchmark",
+    srcs = ["pruning_benchmark.cpp"],
+    deps = [
+        "//tourney/algorithms:minimax",
+        "//tourney/games/chess:evaluations",
+        "//tourney/games/chess:movegen",
+    ],
+)

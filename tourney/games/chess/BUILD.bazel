@@ -1,4 +1,4 @@
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 
 GTEST_PATH = "@googletest//:gtest_main"
 
@@ -27,24 +27,5 @@ cc_test(
         ":movegen",
         "//tourney/algorithms:perft",
         GTEST_PATH,
-    ],
-)
-
-cc_binary(
-    name = "perft_benchmark",
-    srcs = ["perft_benchmark.cpp"],
-    deps = [
-        ":movegen",
-        "//tourney/algorithms:perft",
-    ],
-)
-
-cc_binary(
-    name = "minimax_benchmark",
-    srcs = ["minimax_benchmark.cpp"],
-    deps = [
-        ":evaluations",
-        ":movegen",
-        "//tourney/algorithms:minimax",
     ],
 )
